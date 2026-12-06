@@ -5,11 +5,12 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
 PROFILE="release"
-BUILD_ARGS=(--release)
+BUILD_ARGS=(--package quick-ask)
 if [[ "${1:-}" == "--debug" && "$#" == "1" ]]; then
     PROFILE="debug"
-    BUILD_ARGS=()
-elif [[ "$#" != "0" ]]; then
+elif [[ "$#" == "0" ]]; then
+    BUILD_ARGS+=(--release)
+else
     printf 'Usage: %s [--debug]\n' "$0" >&2
     exit 2
 fi
@@ -19,7 +20,34 @@ if [[ "$(uname -s)" != "Darwin" ]]; then
     exit 1
 fi
 
-cargo build "${BUILD_ARGS[@]}" --package quick-ask
+DEVELOPER_PATH="$(xcode-select -p 2>/dev/null || true)"
+DEFAULT_DEVELOPER_PATH="/Applications/Xcode.app/Contents/Developer"
+if [[ ! -x "$DEVELOPER_PATH/usr/bin/xcodebuild" ]]; then
+    if [[ -z "${DEVELOPER_DIR:-}" && -x "$DEFAULT_DEVELOPER_PATH/usr/bin/xcodebuild" ]]; then
+        export DEVELOPER_DIR="$DEFAULT_DEVELOPER_PATH"
+    else
+        printf 'Install Xcode from the Mac App Store, or select your Xcode installation with DEVELOPER_DIR, then retry.\n' >&2
+        exit 1
+    fi
+fi
+
+if ! xcodebuild -checkFirstLaunchStatus; then
+    printf 'Open Xcode and complete its first-launch setup, then retry.\n' >&2
+    exit 1
+fi
+
+if ! METAL_STATUS="$(xcrun --sdk macosx metal --version 2>&1)"; then
+    if [[ "$METAL_STATUS" != *'missing Metal Toolchain'* ]]; then
+        printf '%s\n' "$METAL_STATUS" >&2
+        exit 1
+    fi
+
+    printf 'Installing the Xcode Metal Toolchain...\n'
+    xcodebuild -downloadComponent metalToolchain
+    xcrun --sdk macosx metal --version >/dev/null
+fi
+
+cargo build "${BUILD_ARGS[@]}"
 METADATA="$(cargo metadata --no-deps --format-version 1)"
 TARGET_DIR="$(/usr/bin/python3 -c 'import json,sys; print(json.load(sys.stdin)["target_directory"])' <<< "$METADATA")"
 VERSION="$(/usr/bin/python3 -c 'import json,sys; print(next(p["version"] for p in json.load(sys.stdin)["packages"] if p["name"] == "quick-ask"))' <<< "$METADATA")"

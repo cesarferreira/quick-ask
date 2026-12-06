@@ -135,20 +135,22 @@ Sign in with ChatGPT.
 ## Build and run
 
 Use macOS with a Rust toolchain supporting edition 2024 and `std::fs::File`
-locking, plus Xcode command line tools and the Metal compiler. The project was
-built with Rust 1.99.1. The first build downloads and compiles GPUI dependencies.
+locking, plus [Xcode](https://developer.apple.com/xcode/resources/) and its Metal
+Toolchain. Open Xcode once after installing it to complete its first-launch
+setup. The project was built with Rust 1.99.1. The first build downloads and
+compiles GPUI dependencies.
 
 ```sh
-xcode-select --install
 rustup update stable
 cargo build --package quick-ask
 cargo run --package quick-ask
 ```
 
-If Xcode reports that the Metal toolchain is missing, install it and retry:
+When building directly with Cargo, install the Metal Toolchain if Xcode reports
+that it is missing.
 
 ```sh
-xcodebuild -downloadComponent MetalToolchain
+xcodebuild -downloadComponent metalToolchain
 ```
 
 The app runs from the menu bar without a Dock icon. Quit the existing instance
@@ -178,7 +180,10 @@ For a faster bundle during development, run `./scripts/package.sh --debug`.
 
 To install, run `make install-release` or `make install`. Both package the
 release build, quit any running instance, copy `Quick Ask.app` to
-`/Applications`, and open it. To install in your home folder, run
+`/Applications`, and open it. Packaging uses the selected Xcode, or falls back
+to `/Applications/Xcode.app` when no full Xcode is selected. It downloads the
+Metal Toolchain if the compiler reports it is missing. For Xcode installed
+elsewhere, set `DEVELOPER_DIR` to its path. To install in your home folder, run
 `make install-release INSTALL_DIR=~/Applications`. Run `make clean` to remove
 the Cargo build output and `dist/`.
 
