@@ -178,13 +178,13 @@ xcrun swift scripts/generate-icon.swift scripts/icons
 
 For a faster bundle during development, run `./scripts/package.sh --debug`.
 
-To install, run `make install-release` or `make install`. Both package the
-release build, quit any running instance, copy `Quick Ask.app` to
-`/Applications`, and open it. Packaging uses the selected Xcode, or falls back
+To install, run `make install`. It packages the release build, quits any running
+instance, copies `Quick Ask.app` to `/Applications`, and opens it.
+Packaging uses the selected Xcode, or falls back
 to `/Applications/Xcode.app` when no full Xcode is selected. It downloads the
 Metal Toolchain if the compiler reports it is missing. For Xcode installed
 elsewhere, set `DEVELOPER_DIR` to its path. To install in your home folder, run
-`make install-release INSTALL_DIR=~/Applications`. Run `make clean` to remove
+`make install INSTALL_DIR=~/Applications`. Run `make clean` to remove
 the Cargo build output and `dist/`.
 
 Protocol and storage tests use local fixtures. They do not substitute for a real
